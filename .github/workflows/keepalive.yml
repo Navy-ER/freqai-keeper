@@ -1,0 +1,32 @@
+name: InstaBox Auto Resume & Keepalive
+
+on:
+  schedule:
+    # Berjalan otomatis setiap 30 menit (jam dunia)
+    - cron: '*/30 * * * *'
+  # Bisa juga di-trigger manual lewat tombol 'Run workflow'
+  workflow_dispatch:
+
+jobs:
+  wake-box:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping / Resume InstaBox Machine
+        env:
+          API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+          MACHINE_ID: "m_agrbxi4u5xi26zetcwifcader4"
+        run: |
+          echo "Mengecek status dan membangunkan mesin InstaBox..."
+          
+          # 1. Kirim sinyal Resume (jika mesin paused, dia akan bangun)
+          curl -s -X POST "https://api.instabox.sh/v1/machines/$MACHINE_ID/resume" \
+            -H "Authorization: Bearer $API_KEY" \
+            -H "Content-Type: application/json"
+
+          # 2. Pasang Activity Lease 1 jam agar tidak kena idle sleep
+          curl -s -X PUT "https://api.instabox.sh/v1/machines/$MACHINE_ID/activity-leases/gh-cron-wake" \
+            -H "Authorization: Bearer $API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"ttlSeconds": 3600}'
+          
+          echo "Berhasil! Mesin aktif dan terjaga."
