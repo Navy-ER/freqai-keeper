@@ -3,7 +3,7 @@
 on:
   schedule:
     # Berjalan otomatis setiap 30 menit (jam dunia)
-    - cron: '*/30 * * * *'
+    - cron: '*/20 * * * *'
   # Bisa di-trigger manual dari tab Actions di GitHub
   workflow_dispatch:
 
