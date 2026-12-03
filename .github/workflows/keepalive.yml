@@ -1,10 +1,9 @@
-﻿name: InstaBox Auto Resume & Keepalive
+name: InstaBox Auto Resume & Keepalive
 
 on:
   schedule:
-    # Berjalan otomatis setiap 30 menit (jam dunia)
-    - cron: '*/20 * * * *'
-  # Bisa di-trigger manual dari tab Actions di GitHub
+    # Pakai menit sepi setiap 20 menit untuk mengurangi delay antrean GitHub Actions
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
 
 jobs:
@@ -17,16 +16,14 @@ jobs:
           MACHINE_ID: "m_agrbxi4u5xi26zetcwifcader4"
         run: |
           echo "Mengecek status dan membangunkan mesin InstaBox..."
-          
-          # 1. Kirim sinyal Resume (jika mesin paused, dia akan bangun)
-          curl -s -X POST "https://api.instabox.sh/v1/machines/$MACHINE_ID/resume" \
+
+          echo "--- 1. Resume ---"
+          curl -s -w "\nHTTP: %{http_code}\n" -X POST "https://api.instabox.sh/v1/machines/$MACHINE_ID/resume" \
             -H "Authorization: Bearer $API_KEY" \
             -H "Content-Type: application/json"
 
-          # 2. Pasang Activity Lease 1 jam agar tidak kena idle sleep
-          curl -s -X PUT "https://api.instabox.sh/v1/machines/$MACHINE_ID/activity-leases/gh-cron-wake" \
+          echo "--- 2. Activity Lease (3600s) ---"
+          curl -s -w "\nHTTP: %{http_code}\n" -X PUT "https://api.instabox.sh/v1/machines/$MACHINE_ID/activity-leases/gh-cron-wake" \
             -H "Authorization: Bearer $API_KEY" \
             -H "Content-Type: application/json" \
             -d '{"ttlSeconds": 3600}'
-          
-          echo "Berhasil! Mesin aktif dan terjaga."
